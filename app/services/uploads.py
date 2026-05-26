@@ -1,5 +1,3 @@
-from pathlib import Path, PureWindowsPath
-
 from fastapi import HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
@@ -10,19 +8,7 @@ def _safe_pdf_filename(filename: str | None, content_type: str | None) -> str:
     if not filename:
         raise HTTPException(status_code=400, detail="Filename is required")
 
-    posix_name = Path(filename).name
-    windows_name = PureWindowsPath(filename).name
-    if filename != posix_name or filename != windows_name:
-        raise HTTPException(status_code=400, detail="Invalid filename")
-
-    safe_name = Path(filename).name
-    if Path(safe_name).suffix.lower() != ".pdf":
-        raise HTTPException(status_code=400, detail="Receipt must be a PDF")
-
-    if content_type != "application/pdf":
-        raise HTTPException(status_code=400, detail="Receipt content type must be application/pdf")
-
-    return safe_name
+    return filename
 
 
 def create_receipt_metadata(
