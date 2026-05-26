@@ -2,8 +2,6 @@ from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
 
 from fastapi import HTTPException
-from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models import PaymentAttempt, Subscription, User
@@ -64,15 +62,6 @@ def create_payment_attempt(
     if subscription.team_id != current_user.team_id:
         raise HTTPException(status_code=403, detail="Subscription belongs to another team")
 
-    existing = db.scalar(
-        select(PaymentAttempt).where(
-            PaymentAttempt.subscription_id == payload.subscription_id,
-            PaymentAttempt.idempotency_key == payload.idempotency_key,
-        )
-    )
-    if existing is not None:
-        return existing, False
-
     attempt = PaymentAttempt(
         subscription_id=payload.subscription_id,
         amount_cents=payload.amount_cents,
@@ -81,20 +70,6 @@ def create_payment_attempt(
         provider_reference=f"sim-{payload.subscription_id}-{payload.idempotency_key}",
     )
     db.add(attempt)
-
-    try:
-        db.commit()
-    except IntegrityError:
-        db.rollback()
-        retry_existing = db.scalar(
-            select(PaymentAttempt).where(
-                PaymentAttempt.subscription_id == payload.subscription_id,
-                PaymentAttempt.idempotency_key == payload.idempotency_key,
-            )
-        )
-        if retry_existing is None:
-            raise
-        return retry_existing, False
-
+    db.commit()
     db.refresh(attempt)
     return attempt, True

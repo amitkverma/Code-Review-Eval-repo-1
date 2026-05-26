@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -105,13 +105,6 @@ class Invoice(Base):
 
 class PaymentAttempt(Base):
     __tablename__ = "payment_attempts"
-    __table_args__ = (
-        UniqueConstraint(
-            "subscription_id",
-            "idempotency_key",
-            name="uq_payment_attempt_subscription_idempotency",
-        ),
-    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     subscription_id: Mapped[int] = mapped_column(
