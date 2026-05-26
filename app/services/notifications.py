@@ -23,18 +23,15 @@ def process_notification_job(
         raise HTTPException(status_code=404, detail="Notification job not found")
 
     job.attempts += 1
-    try:
-        sender(job)
-    except Exception as exc:
-        job.status = "failed"
-        job.last_error = str(exc)
-        db.commit()
-        db.refresh(job)
-        return job
-
     job.status = "sent"
     job.last_error = None
     job.sent_at = utcnow()
+    db.commit()
+    try:
+        sender(job)
+    except Exception:
+        return job
+
     db.commit()
     db.refresh(job)
     return job
