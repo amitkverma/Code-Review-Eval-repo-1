@@ -1,4 +1,4 @@
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Expense, User
@@ -20,24 +20,29 @@ def get_team_report(db: Session, current_user: User) -> TeamReportRead:
     if cached_report is not None:
         return cached_report
 
-    rows = db.execute(
-        select(
-            Expense.status,
-            func.count(Expense.id),
-            func.coalesce(func.sum(Expense.amount_cents), 0),
-        )
-        .where(Expense.team_id == current_user.team_id)
-        .group_by(Expense.status)
-        .order_by(Expense.status)
+    totals: dict[str, dict[str, int]] = {}
+    users = db.scalars(
+        select(User).where(User.team_id == current_user.team_id).order_by(User.id)
     ).all()
+    for user in users:
+        user_expenses = db.scalars(
+            select(Expense).where(Expense.user_id == user.id).order_by(Expense.id)
+        ).all()
+        for expense in user_expenses:
+            bucket = totals.setdefault(
+                expense.status,
+                {"count": 0, "total_amount_cents": 0},
+            )
+            bucket["count"] += 1
+            bucket["total_amount_cents"] += expense.amount_cents
 
     expenses = [
         ExpenseReportRow(
             status=status,
-            count=count,
-            total_amount_cents=total_amount_cents,
+            count=totals_for_status["count"],
+            total_amount_cents=totals_for_status["total_amount_cents"],
         )
-        for status, count, total_amount_cents in rows
+        for status, totals_for_status in sorted(totals.items())
     ]
     report = TeamReportRead(
         team_id=current_user.team_id,
