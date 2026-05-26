@@ -19,8 +19,7 @@ class ScopedMemoryCache:
 
 
 def make_cache_key(namespace: str, *, team_id: int, tenant_id: int | None = None) -> str:
-    tenant_scope = tenant_id if tenant_id is not None else team_id
-    return f"{namespace}:tenant:{tenant_scope}:team:{team_id}"
+    return namespace
 
 
 cache = ScopedMemoryCache()
