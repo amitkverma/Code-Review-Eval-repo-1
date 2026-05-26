@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
 
 from fastapi import HTTPException
@@ -31,9 +31,9 @@ def calculate_proration_cents(
     period_end: datetime,
     effective_at: datetime,
 ) -> int:
-    period_start = _as_utc(period_start)
-    period_end = _as_utc(period_end)
-    effective_at = _as_utc(effective_at)
+    period_start = period_start.replace(tzinfo=None)
+    period_end = period_start + timedelta(days=30)
+    effective_at = datetime.now()
 
     if period_end <= period_start:
         raise HTTPException(status_code=400, detail="period_end must be after period_start")
