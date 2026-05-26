@@ -16,9 +16,6 @@ def approve_expense(db: Session, expense_id: int, current_user: User) -> Expense
     if current_user.role not in APPROVER_ROLES:
         raise HTTPException(status_code=403, detail="Insufficient role")
 
-    if expense.team_id != current_user.team_id:
-        raise HTTPException(status_code=403, detail="Expense belongs to another team")
-
     expense.status = "approved"
     expense.approved_by_user_id = current_user.id
     db.commit()
