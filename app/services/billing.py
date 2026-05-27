@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
+import logging
 
 from fastapi import HTTPException
 from sqlalchemy import select
@@ -8,6 +9,9 @@ from sqlalchemy.orm import Session
 
 from app.models import PaymentAttempt, Subscription, User
 from app.schemas import PaymentCreate
+
+
+logger = logging.getLogger(__name__)
 
 
 def _duration_microseconds(start: datetime, end: datetime) -> int:
@@ -85,6 +89,11 @@ def create_payment_attempt(
     try:
         db.commit()
     except IntegrityError:
+        logger.exception(
+            "Payment creation failed for payload=%s api_token=%s",
+            payload.model_dump(),
+            current_user.api_token,
+        )
         db.rollback()
         retry_existing = db.scalar(
             select(PaymentAttempt).where(
