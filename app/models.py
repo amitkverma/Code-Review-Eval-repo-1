@@ -35,7 +35,7 @@ class Expense(Base):
     team_id: Mapped[int] = mapped_column(ForeignKey("teams.id"), nullable=False)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     amount_cents: Mapped[int] = mapped_column(Integer, nullable=False)
-    description: Mapped[str] = mapped_column(String(255), nullable=False)
+    memo: Mapped[str] = mapped_column(String(255), nullable=False)
     status: Mapped[str] = mapped_column(String(30), nullable=False, default="pending")
     approved_by_user_id: Mapped[int | None] = mapped_column(
         ForeignKey("users.id"),

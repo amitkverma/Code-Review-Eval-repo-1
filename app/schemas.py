@@ -10,7 +10,7 @@ class ExpenseRead(BaseModel):
     team_id: int
     user_id: int
     amount_cents: int
-    description: str
+    memo: str
     status: str
     approved_by_user_id: int | None
 
