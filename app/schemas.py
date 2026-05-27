@@ -15,6 +15,10 @@ class ExpenseRead(BaseModel):
     approved_by_user_id: int | None
 
 
+class ExpenseBatchApprovalRequest(BaseModel):
+    expense_ids: list[int] = Field(min_length=1)
+
+
 class PaymentCreate(BaseModel):
     subscription_id: int
     amount_cents: int = Field(gt=0)
